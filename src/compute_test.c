@@ -5,7 +5,7 @@
 
 #define ITEM_COUNT 4096u
 #define VK_TRY(call) do { VkResult r_ = (call); if (r_ != VK_SUCCESS) { \
-    fprintf(stderr, #call " failed: %d\\n", (int)r_); return 1; } } while (0)
+    fprintf(stderr, #call " failed: %d\n", (int)r_); return 1; } } while (0)
 
 static uint32_t find_memory_type(VkPhysicalDevice physical, uint32_t bits,
                                  VkMemoryPropertyFlags wanted)
@@ -26,13 +26,13 @@ static unsigned char *read_spirv(const char *path, size_t *size)
     if (fseek(f, 0, SEEK_END) != 0) { fclose(f); return NULL; }
     long n = ftell(f);
     if (n <= 0 || (n & 3) != 0 || fseek(f, 0, SEEK_SET) != 0) {
-        fprintf(stderr, "Invalid SPIR-V file: %s\\n", path);
+        fprintf(stderr, "Invalid SPIR-V file: %s\n", path);
         fclose(f);
         return NULL;
     }
     unsigned char *data = malloc((size_t)n);
     if (!data || fread(data, 1, (size_t)n, f) != (size_t)n) {
-        fprintf(stderr, "Could not read SPIR-V file.\\n");
+        fprintf(stderr, "Could not read SPIR-V file.\n");
         free(data);
         fclose(f);
         return NULL;
@@ -58,7 +58,7 @@ int main(int argc, char **argv)
 
     uint32_t physical_count = 0;
     VK_TRY(vkEnumeratePhysicalDevices(instance, &physical_count, NULL));
-    if (!physical_count) { fprintf(stderr, "No Vulkan GPU found.\\n"); return 1; }
+    if (!physical_count) { fprintf(stderr, "No Vulkan GPU found.\n"); return 1; }
     VkPhysicalDevice *physicals = calloc(physical_count, sizeof(*physicals));
     if (!physicals) return 1;
     VK_TRY(vkEnumeratePhysicalDevices(instance, &physical_count, physicals));
@@ -82,13 +82,13 @@ int main(int argc, char **argv)
     }
     free(physicals);
     if (family == UINT32_MAX) {
-        fprintf(stderr, "No Vulkan compute queue found.\\n");
+        fprintf(stderr, "No Vulkan compute queue found.\n");
         return 1;
     }
 
     VkPhysicalDeviceProperties props;
     vkGetPhysicalDeviceProperties(physical, &props);
-    printf("Using Vulkan compute device: %s\\n", props.deviceName);
+    printf("Using Vulkan compute device: %s\n", props.deviceName);
 
     float priority = 1.0f;
     VkDeviceQueueCreateInfo qci = { .sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,
@@ -110,7 +110,7 @@ int main(int argc, char **argv)
     uint32_t mt = find_memory_type(physical, req.memoryTypeBits,
         VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
     if (mt == UINT32_MAX) {
-        fprintf(stderr, "No host-visible coherent Vulkan memory type.\\n");
+        fprintf(stderr, "No host-visible coherent Vulkan memory type.\n");
         return 1;
     }
     VkMemoryAllocateInfo mai = { .sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
@@ -206,15 +206,15 @@ int main(int argc, char **argv)
     for (uint32_t i = 0; i < ITEM_COUNT; ++i) {
         uint32_t expected = i * 3u + 7u;
         if (values[i] != expected && errors++ < 8)
-            fprintf(stderr, "Mismatch at %u: got %u, expected %u\\n",
+            fprintf(stderr, "Mismatch at %u: got %u, expected %u\n",
                     i, values[i], expected);
     }
     vkUnmapMemory(device, memory);
 
     if (errors)
-        printf("GPU compute test FAILED: %u mismatches\\n", errors);
+        printf("GPU compute test FAILED: %u mismatches\n", errors);
     else
-        printf("GPU compute test PASSED: %u values verified.\\n", ITEM_COUNT);
+        printf("GPU compute test PASSED: %u values verified.\n", ITEM_COUNT);
 
     vkDestroyCommandPool(device, command_pool, NULL);
     vkDestroyPipeline(device, pipeline, NULL);
